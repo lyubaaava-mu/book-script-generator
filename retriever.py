@@ -67,11 +67,3 @@ def retrieve(query: str, top_k: int = config.TOP_K) -> list[dict]:
                 )
 
     return chunks
-
-
-def group_by_source(chunks: list[dict]) -> dict[str, list[dict]]:
-    """Группирует чанки по книге-источнику"""
-    grouped: dict[str, list[dict]] = {}
-    for ch in chunks:
-        grouped.setdefault(ch["source"], []).append(ch)
-    return grouped

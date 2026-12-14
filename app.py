@@ -6,7 +6,8 @@ import gradio as gr
 import config
 from generator import generate_script
 from ingest import ingest
-from retriever import retrieve, group_by_source
+from retriever import retrieve
+from sources import group_by_source
 
 def _get_collection():
     client = chromadb.PersistentClient(path=config.CHROMA_DIR)

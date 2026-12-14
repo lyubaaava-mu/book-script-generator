@@ -1,9 +1,8 @@
 """Сборка промпта и вызов Ollama для генерации сценария видео"""
 
-import ollama
 
 import config
-from retriever import group_by_source
+from sources import group_by_source
 
 
 def _build_prompt(topic: str, chunks: list[dict]) -> str:
@@ -20,6 +19,10 @@ def _build_prompt(topic: str, chunks: list[dict]) -> str:
             context_parts.append(f"[фрагмент {ch['chunk_index']}]\n{ch['text']}")
     context = "\n".join(context_parts)
 
+    return template(topic, sources_list, context)
+
+
+def template(topic, sources_list, context):
     prompt = f"""Ты - опытный сценарист видео жанра Reels. Тебе дана тема и фрагменты из книг.
     
     ТЕМА ВИДЕО:
@@ -75,6 +78,7 @@ def generate_script(topic: str, chunks: list[dict]) -> str:
     prompt = _build_prompt(topic, chunks)
 
     try:
+        import ollama
         response = ollama.chat(
             model=config.OLLAMA_MODEL,
             messages=[{"role": "user", "content": prompt}]

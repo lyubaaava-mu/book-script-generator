@@ -1,0 +1,9 @@
+*
+!requirements-service.txt
+!service.py
+!generator.py
+!sources.py
+!config.py
+!pipeline/
+!pipeline/*.py
+!prompts.py

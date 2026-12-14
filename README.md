@@ -145,3 +145,42 @@ python app.py
 ### Долгая первая генерация
 Первый запуск скачивает модель эмбеддингов, а Ollama прогревает модель в памяти, это нормально.
 Последующие запросы идут быстрее.
+
+## Итоговый проект · сценарии по «Невидимым женщинам»
+
+Пользователь — блогер. Проверочная библиотека содержит одну книгу. Для этого варианта используется полнотекстовый поиск SQLite по началам слов. Исходный интерфейс выше использует отдельный векторный индекс Chroma. Файл EPUB и локальные индексы остаются на компьютере.
+
+Из корня репозитория на Mac, с Python 3.13, положите свою копию EPUB в папку books и выполните:
+
+```bash
+python3.13 -m venv .local/service
+source .local/service/bin/activate
+python -m pip install -r requirements-service.txt
+python pipeline/prepare.py "books/имя-вашего-файла.epub"
+```
+
+Последняя команда напечатает имя JSONL. Используйте именно этот файл в следующей команде (если подготовлена одна книга, подойдёт шаблон ниже).
+
+```bash
+python pipeline/search.py --index .local/chunks/*.jsonl --topic "Почему пианисткам неудобна стандартная клавиатура?"
+python -m unittest discover -s tests
+ollama pull qwen3:8b
+PROMPT_VERSION=v1 python -m uvicorn service:app --port 8000
+```
+
+Откройте http://127.0.0.1:8000/docs для ручного запроса. В другом окне терминала из корня проекта выполните:
+
+```bash
+curl -fsS http://127.0.0.1:8000/health
+curl -fsS http://127.0.0.1:8000/version
+python3 pipeline/evaluate.py .local/runs/v1.json
+```
+
+Для сравнения остановите сервис, запустите ту же команду с PROMPT_VERSION=v2 и сохраните результаты в новый файл v2.json. У двух версий одинаковый поиск и разные инструкции модели. Каждую оцените по eval/rubric.md. Для отката перезапустите сервис с прежней версией, затем проверьте /version и повторите запрос к /ask. Журнал сервиса показывает ID запроса, версию, статус и время обработки. Тексты запросов и книг в журнал не записываются.
+
+Контейнер на Mac использует Ollama на хосте и подготовленный локально индекс:
+
+```bash
+docker build -t book-scripts:local .
+docker run --rm -p 127.0.0.1:8000:8000 -v "$PWD/.local:/app/.local:ro" -e OLLAMA_HOST=http://host.docker.internal:11434 -e PROMPT_VERSION=v1 book-scripts:local
+```
