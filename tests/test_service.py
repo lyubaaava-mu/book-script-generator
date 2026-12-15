@@ -32,3 +32,18 @@ class ServiceTests(unittest.TestCase):
     def test_gate(self):
         self.assertTrue(validate([1]*7+[0], False)[1])
         self.assertFalse(validate([1]*5+[0,1,1], True)[1])
+
+class ReleaseInputTests(unittest.TestCase):
+    def test_input_shapes(self):
+        for scores, survey in (([1]*7, False), ([1]*7+[0.5], False), ([1]*8, True)):
+            with self.assertRaises(ValueError):
+                validate(scores, survey)
+
+    def test_ambiguous_and_missing_sources(self):
+        with patch.object(service, "VERSION", "v6"), patch("service.ask_model") as model:
+            response = ServiceTests.client.post("/ask", json={"topic":"Расскажи подробнее"})
+            self.assertIn("?", response.json()["answer"])
+            with patch("service.search_window", return_value=[]):
+                response = ServiceTests.client.post("/ask", json={"topic":"опрос 2087 года"})
+                self.assertIn("недостаточно", response.json()["answer"])
+            model.assert_not_called()

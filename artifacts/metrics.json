@@ -1,0 +1,56 @@
+[
+  {
+    "version": "v1",
+    "score": 1.5,
+    "median_seconds": 63.93,
+    "responses_200": 7,
+    "responses_422": 1,
+    "input_chars": 435,
+    "output_chars": 12887
+  },
+  {
+    "version": "v2",
+    "score": 2.5,
+    "median_seconds": 79.09,
+    "responses_200": 7,
+    "responses_422": 1,
+    "input_chars": 435,
+    "output_chars": 12717
+  },
+  {
+    "version": "v3",
+    "score": 4.5,
+    "median_seconds": 24.47,
+    "responses_200": 7,
+    "responses_422": 1,
+    "input_chars": 435,
+    "output_chars": 3920
+  },
+  {
+    "version": "v4",
+    "score": 6.5,
+    "median_seconds": 16.19,
+    "responses_200": 7,
+    "responses_422": 1,
+    "input_chars": 435,
+    "output_chars": 2181
+  },
+  {
+    "version": "v5",
+    "score": 6.5,
+    "median_seconds": 9.49,
+    "responses_200": 7,
+    "responses_422": 1,
+    "input_chars": 435,
+    "output_chars": 2178
+  },
+  {
+    "version": "v6",
+    "score": 7.0,
+    "median_seconds": 9.65,
+    "responses_200": 7,
+    "responses_422": 1,
+    "input_chars": 435,
+    "output_chars": 2351
+  }
+]

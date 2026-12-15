@@ -14,3 +14,5 @@ jobs:
         run: |
           echo '{"scores":[1,1,1,1,1,1,1,0],"invented_survey":false}' > /tmp/check.json
           python pipeline/validate.py /tmp/check.json
+      - name: Verify recorded answers and human grades
+        run: python -m pipeline.release v6 --output /tmp/book-release.json

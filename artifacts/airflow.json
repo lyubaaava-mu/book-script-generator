@@ -1,0 +1,43 @@
+{
+  "runs": [
+    {
+      "log": "airflow-v1",
+      "tasks": {
+        "prepare": "SUCCESS",
+        "evaluate": "SUCCESS",
+        "validate": "FAILED"
+      },
+      "run": [
+        "manual__2026-12-10T00:00:00+00:00",
+        "failed"
+      ]
+    },
+    {
+      "log": "airflow-first",
+      "tasks": {
+        "prepare": "SUCCESS",
+        "evaluate": "SUCCESS",
+        "validate": "SUCCESS",
+        "publish": "SUCCESS"
+      },
+      "run": [
+        "manual__2026-12-11T00:00:00+00:00",
+        "success"
+      ]
+    },
+    {
+      "log": "airflow-repeat",
+      "tasks": {
+        "prepare": "SUCCESS",
+        "evaluate": "SUCCESS",
+        "validate": "SUCCESS",
+        "publish": "SUCCESS"
+      },
+      "run": [
+        "manual__2026-12-12T00:00:00+00:00",
+        "success"
+      ]
+    }
+  ],
+  "repeated_manifest_identical": true
+}

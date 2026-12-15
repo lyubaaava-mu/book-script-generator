@@ -1,0 +1,15 @@
+{
+  "model": "qwen3:8b",
+  "ollama_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+  "book_sha256": "d8a124a6a39f887a657052214fdbf0019ea602245b6fefb2b7bb6cd3596c6538",
+  "service_python": "3.13.5",
+  "code_commit": "dab0910e7b24b591faf5a7c7cab338f906ef3b55",
+  "seed": 42,
+  "temperature": 0,
+  "top_k": 5,
+  "version_commits": {
+    "v4": "8f1c9fc",
+    "v5": "44395f4",
+    "v6": "7afc254"
+  }
+}
