@@ -19,8 +19,13 @@ def build(chunks, database=DATABASE):
         try:
             db.execute("CREATE VIRTUAL TABLE passages USING fts5(text, source UNINDEXED, section UNINDEXED, chunk_index UNINDEXED)")
             with chunks.open(encoding="utf-8") as stream:
-                for line in stream:
-                    db.execute("INSERT INTO passages VALUES (:text,:source,:section,:chunk_index)", json.loads(line))
+                if chunks.suffix.lower() == ".txt":
+                    paragraphs = [p.strip() for p in stream.read().split("\n\n") if p.strip()]
+                    records = (dict(text=p, source=chunks.name, section=str(i), chunk_index=i)
+                               for i, p in enumerate(paragraphs))
+                else:
+                    records = (json.loads(line) for line in stream)
+                db.executemany("INSERT INTO passages VALUES (:text,:source,:section,:chunk_index)", records)
             db.commit()
         finally:
             db.close()

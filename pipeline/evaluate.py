@@ -9,8 +9,7 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 
-def evaluate(base, output):
-    cases = Path("eval/cases.csv")
+def evaluate(base, output, cases=Path("eval/cases.csv")):
     with urlopen(base + "/version", timeout=10) as response:
         version = json.load(response)
     with cases.open(encoding="utf-8-sig", newline="") as stream:
@@ -43,7 +42,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--url", default="http://127.0.0.1:8000")
+    parser.add_argument("--cases", type=Path, default=Path("eval/cases.csv"))
     args = parser.parse_args()
     if args.output.exists():
         parser.error("Для нового запуска укажите новое имя выходного файла.")
-    evaluate(args.url.rstrip("/"), args.output)
+    evaluate(args.url.rstrip("/"), args.output, args.cases)
