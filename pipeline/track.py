@@ -4,8 +4,6 @@ import hashlib
 import json
 import os
 import platform
-import subprocess
-import sys
 
 import mlflow
 from mlflow import MlflowClient
@@ -31,7 +29,7 @@ def track(version):
                                top_k=5, search=snapshot["version"]["search"]))
         mlflow.set_tags(dict(eval_sha256=report["eval_sha256"], book_sha256=metadata["book_sha256"],
                              answers_sha256=report["answers_sha256"], service_python=metadata["service_python"],
-                             commit=metadata["code_commit"], tracking_python=platform.python_version()))
+                             commit=metadata.get("version_commits", {}).get(version, metadata["code_commit"]), tracking_python=platform.python_version()))
         ms=[r["latency_ms"] for r in snapshot["records"]]
         mlflow.log_metrics(dict(score=report["total"], fraction=report["fraction"], passed=int(report["passed"]),
                                 mean_latency_ms=sum(ms)/len(ms), max_latency_ms=max(ms)))
@@ -51,5 +49,5 @@ def track(version):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("version",choices=["v1","v2","v3","v4"])
+    parser.add_argument("version",choices=["v1","v2","v3","v4","v5"])
     track(parser.parse_args().version)

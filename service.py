@@ -12,13 +12,13 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from prompts import render
-from pipeline.search import search, search_weighted
+from pipeline.search import search, search_weighted, search_window
 
 app = FastAPI()
 logger = logging.getLogger("uvicorn.error")
 MODEL = os.getenv("OLLAMA_MODEL", "qwen3:8b")
 VERSION = os.getenv("PROMPT_VERSION", "v1")
-if VERSION not in {"v1", "v2", "v3", "v4"}:
+if VERSION not in {"v1", "v2", "v3", "v4", "v5"}:
     raise ValueError("PROMPT_VERSION должен быть v1, v2 или v3")
 
 
@@ -62,7 +62,7 @@ def health():
 
 @app.get("/version")
 def version():
-    return {"version": VERSION, "model": MODEL, "search": "weighted-fts-v1" if VERSION in {"v3", "v4"} else "sqlite-fts5-v1"}
+    return {"version": VERSION, "model": MODEL, "search": "fts-window-v1" if VERSION == "v5" else "weighted-fts-v1" if VERSION in {"v3", "v4"} else "sqlite-fts5-v1"}
 
 
 @app.post("/ask")
@@ -70,12 +70,13 @@ def ask(body: Topic):
     topic = body.topic.strip()
     if not topic:
         raise HTTPException(422, "Введите тему видео.")
-    if VERSION == "v4":
+    if VERSION in {"v4", "v5"}:
         generic = {"расскажи", "расскажите", "про", "об", "о", "исследование", "исследовании",
                    "работу", "работе", "подробнее", "это", "этом", "мне", "какое", "было"}
         if set(re.findall(r"[^\W\d_]+", topic.lower())) <= generic:
             return dict(answer="Какое именно исследование или тему ты имеешь в виду?", version=VERSION, chunks=[])
-    chunks = search_weighted(topic) if VERSION in {"v3", "v4"} else search(topic)
+    lookup = {"v3": search_weighted, "v4": search_weighted, "v5": search_window}.get(VERSION, search)
+    chunks = lookup(topic)
     if chunks:
         prompt = render(VERSION, topic, chunks)
         answer = ask_model(prompt)

@@ -73,6 +73,22 @@ def search_weighted(topic, limit=5, database=DATABASE):
         connection.close()
 
 
+def search_window(topic, database=DATABASE):
+    """Возвращает лучший результат и продолжение того же раздела."""
+    best = search_weighted(topic, limit=1, database=database)
+    if not best:
+        return []
+    first = best[0]
+    db = sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True)
+    db.row_factory = sqlite3.Row
+    try:
+        following = db.execute("SELECT text, source, section, chunk_index FROM passages WHERE chunk_index=? AND section=?",
+                               (first["chunk_index"] + 1, first["section"])).fetchone()
+        return best + ([dict(following)] if following else [])
+    finally:
+        db.close()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--index", type=Path)
