@@ -18,7 +18,7 @@ def fingerprint(path):
 
 
 def prepare(version):
-    if version not in {"v1", "v2", "v3"}:
+    if version not in {"v1", "v2", "v3", "v4"}:
         raise ValueError("Неизвестная версия")
     answers = ARTIFACTS / f"{version}.json"
     evaluations = ARTIFACTS / f"{version}-grades.json"
@@ -64,7 +64,7 @@ def publish(report, destination):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("version", choices=["v1","v2","v3"])
+    parser.add_argument("version", choices=["v1","v2","v3","v4"])
     parser.add_argument("--output", default=".local/release.json")
     args = parser.parse_args()
     print(publish(check(evaluate(prepare(args.version))), args.output))

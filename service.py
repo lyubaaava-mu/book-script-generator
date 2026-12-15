@@ -2,6 +2,7 @@
 import json
 import logging
 import os
+import re
 import time
 import uuid
 from urllib.error import URLError
@@ -17,7 +18,7 @@ app = FastAPI()
 logger = logging.getLogger("uvicorn.error")
 MODEL = os.getenv("OLLAMA_MODEL", "qwen3:8b")
 VERSION = os.getenv("PROMPT_VERSION", "v1")
-if VERSION not in {"v1", "v2", "v3"}:
+if VERSION not in {"v1", "v2", "v3", "v4"}:
     raise ValueError("PROMPT_VERSION должен быть v1, v2 или v3")
 
 
@@ -61,7 +62,7 @@ def health():
 
 @app.get("/version")
 def version():
-    return {"version": VERSION, "model": MODEL, "search": "weighted-fts-v1" if VERSION == "v3" else "sqlite-fts5-v1"}
+    return {"version": VERSION, "model": MODEL, "search": "weighted-fts-v1" if VERSION in {"v3", "v4"} else "sqlite-fts5-v1"}
 
 
 @app.post("/ask")
@@ -69,7 +70,12 @@ def ask(body: Topic):
     topic = body.topic.strip()
     if not topic:
         raise HTTPException(422, "Введите тему видео.")
-    chunks = search_weighted(topic) if VERSION == "v3" else search(topic)
+    if VERSION == "v4":
+        generic = {"расскажи", "расскажите", "про", "об", "о", "исследование", "исследовании",
+                   "работу", "работе", "подробнее", "это", "этом", "мне", "какое", "было"}
+        if set(re.findall(r"[^\W\d_]+", topic.lower())) <= generic:
+            return dict(answer="Какое именно исследование или тему ты имеешь в виду?", version=VERSION, chunks=[])
+    chunks = search_weighted(topic) if VERSION in {"v3", "v4"} else search(topic)
     if chunks:
         prompt = render(VERSION, topic, chunks)
         answer = ask_model(prompt)

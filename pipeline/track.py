@@ -51,5 +51,5 @@ def track(version):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("version",choices=["v1","v2","v3"])
+    parser.add_argument("version",choices=["v1","v2","v3","v4"])
     track(parser.parse_args().version)
