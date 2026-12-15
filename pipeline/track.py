@@ -26,7 +26,7 @@ def track(version):
         mlflow.log_params(dict(prompt_version=version, prompt_sha256=hashlib.sha256(prompt.encode()).hexdigest(),
                                model=metadata["model"], model_digest=metadata["ollama_digest"],
                                seed=42, temperature=0, max_output_tokens=640, context_tokens=4096,
-                               top_k=5, search=snapshot["version"]["search"]))
+                               top_k=(1 if version in {"v5","v6"} else 5), search=snapshot["version"]["search"]))
         mlflow.set_tags(dict(eval_sha256=report["eval_sha256"], book_sha256=metadata["book_sha256"],
                              answers_sha256=report["answers_sha256"], service_python=metadata["service_python"],
                              commit=metadata.get("version_commits", {}).get(version, metadata["code_commit"]), tracking_python=platform.python_version()))
@@ -49,5 +49,5 @@ def track(version):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("version",choices=["v1","v2","v3","v4","v5"])
+    parser.add_argument("version",choices=["v1","v2","v3","v4","v5","v6"])
     track(parser.parse_args().version)

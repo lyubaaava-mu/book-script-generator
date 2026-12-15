@@ -52,12 +52,12 @@ def focused_prompt(topic, context):
 
 
 def render(version, topic, chunks):
-    if version == "v5":
+    if version in {"v5","v6"}:
         context = chunks[0]["text"]
         for following in chunks[1:]:
             text = following["text"]
             context += text[100:] if context[-100:] == text[:100] else " " + text
-        return focused_prompt(topic, context)
+        return focused_prompt(topic, context) + (EDITOR_RULES if version == "v6" else "")
     if version == "v4":
         context = "\n\n".join(c["text"] for c in chunks)
         return grounded_prompt(topic, context)
@@ -68,10 +68,13 @@ def render(version, topic, chunks):
 
 
 def registry_template(version):
-    if version == "v5":
-        return focused_prompt("{{topic}}", "{{context}}")
+    if version in {"v5","v6"}:
+        return focused_prompt("{{topic}}", "{{context}}") + (EDITOR_RULES if version == "v6" else "")
     if version == "v4":
         return grounded_prompt("{{topic}}", "{{context}}")
     if version == "v3":
         return short_prompt("{{topic}}", "{{context}}")
     return template("{{topic}}", "{{sources}}", "{{context}}") + (V2_RULES if version == "v2" else "")
+
+
+EDITOR_RULES = ("\nРедакторское требование: в этом ролике не называй числа, проценты и годы. " "Озвучь именно качественное сравнение, например что шире, сильнее или встречается чаще. " "Если доказательство косвенное, финальная фраза тоже должна звучать как гипотеза. " "Важны конкретные предметы сравнения и наблюдения из книги, а не общие лозунги. " "Пиши от лица ведущего без комментариев о подготовке текста.")
