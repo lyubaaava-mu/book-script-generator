@@ -12,11 +12,11 @@ from pipeline import release
 
 @dag(dag_id="book_release", schedule=None, catchup=False,
      start_date=datetime(2025, 1, 1, tzinfo=timezone.utc),
-     params={"version": "v1"}, max_active_runs=1)
+     params={"version": "v1", "dataset": "book"}, max_active_runs=1)
 def book_release():
     @task
     def prepare(params=None):
-        return release.prepare(params["version"])
+        return release.prepare(params["version"], params["dataset"])
 
     @task
     def evaluate(bundle):
