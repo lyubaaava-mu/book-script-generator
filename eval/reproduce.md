@@ -1,6 +1,6 @@
 # Проверка проекта после клонирования
 
-Склонируйте репозиторий командой `git clone https://github.com/lyubaaava-mu/project-mentors-seminar.git`, перейдите в `project-mentors-seminar`. Для команд ниже нужен Python 3.13 и терминал macOS/Linux.
+Склонируйте репозиторий командой `git clone https://github.com/lyubaaava-mu/book-script-generator.git`, перейдите в `book-script-generator`. Для команд ниже нужен Python 3.13 и терминал macOS/Linux.
 
 ```bash
 python3.13 -m venv .local/service
