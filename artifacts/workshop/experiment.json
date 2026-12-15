@@ -1,0 +1,14 @@
+{
+  "model": "qwen3:8b",
+  "ollama_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+  "book_sha256": "2ba8e5a7ee5689a7e1174a338f5443e4647be3b77ab10ed58b73ccd0a0697c8e",
+  "service_python": "3.13.5",
+  "code_commit": "082b89ab8b08577e81ebf663e42615465070ca8f",
+  "seed": 42,
+  "temperature": 0,
+  "top_k": 5,
+  "source": "books/video-workshop.txt",
+  "version_commits": {
+    "v7": "a81f2a1"
+  }
+}

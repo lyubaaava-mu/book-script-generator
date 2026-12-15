@@ -7,27 +7,24 @@ python3.13 -m venv .local/service
 source .local/service/bin/activate
 python -m pip install -r requirements-service.txt
 python -m unittest discover -s tests
-python pipeline/search.py --index example/library.jsonl --topic "Как проверить звук перед интервью?"
+python pipeline/search.py --index books/video-workshop.txt --topic "Как проверить звук перед интервью?"
 ```
 
-Для запуска на учебном индексе выполните `ollama pull qwen3:8b`, затем `PROMPT_VERSION=v6 python -m uvicorn service:app --port 8000`. На http://127.0.0.1:8000/docs откройте POST /ask и введите тему «Как проверить звук перед интервью?».
+Для запуска на учебном индексе выполните `ollama pull qwen3:8b`, затем `PROMPT_VERSION=v7 python -m uvicorn service:app --port 8000`. На http://127.0.0.1:8000/docs откройте POST /ask и введите тему «Как проверить звук перед интервью?».
 
-Текст про интервью находится в репозитории и написан для демонстрации. Он позволяет запустить сервис без личной копии книги. Для повторения эксперимента по «Невидимым женщинам» нужен EPUB с хешем из паспорта. Подготовьте его по README либо повторите проверку качества по сохранённым реальным ответам в artifacts/. Индексы содержат текст книги, поэтому хранятся локально.
+Полная памятка для проверочного эксперимента находится в books/video-workshop.txt. Он позволяет запустить сервис без личной копии книги. Для повторения эксперимента по «Невидимым женщинам» нужен EPUB с хешем из паспорта. Подготовьте его по README либо повторите проверку качества по сохранённым реальным ответам в artifacts/. Индексы содержат текст книги, поэтому хранятся локально.
 
 ## MLflow
 
 Создайте отдельное чистое окружение Python, установите зависимости из requirements-tracking.txt и выполните из корня проекта:
 
 ```bash
-python -m pipeline.track v1
-python -m pipeline.track v2
-python -m pipeline.track v3
-python -m pipeline.track v4
-python -m pipeline.track v5
-python -m pipeline.track v6
+python -m pipeline.track v1 --dataset workshop
+python -m pipeline.track v6 --dataset workshop
+python -m pipeline.track v7 --dataset workshop
 ```
 
-Каждая команда создаёт новый run, сохраняет оценки, ответы, версии, шаблон инструкции и регистрирует его в Prompt Registry. Повтор добавляет новую версию в реестр. URI локальной базы — sqlite:///<абсолютный-путь-к-проекту>/.local/mlflow.db. Для просмотра из Python используйте mlflow.MlflowClient(tracking_uri=...) и get_run по выданному ID. Исходные ID преподаватель найдёт в artifacts/*-mlflow.json, при повторе MLflow выдаст новые. Для новой трассы запустите сервис и выполните `python -m pipeline.observe --url http://127.0.0.1:8000`.
+Каждая команда создаёт новый run, сохраняет оценки, ответы, версии, шаблон инструкции и регистрирует его в Prompt Registry. Повтор добавляет новую версию в реестр. URI локальной базы — sqlite:///<абсолютный-путь-к-проекту>/.local/mlflow.db. Для просмотра из Python используйте mlflow.MlflowClient(tracking_uri=...) и get_run по выданному ID. Исходные ID преподаватель найдёт в artifacts/workshop/*-mlflow.json, при повторе MLflow выдаст новые. Для новой трассы запустите сервис и выполните `python -m pipeline.observe --dataset workshop --url http://127.0.0.1:8000`.
 
 ## Airflow
 
@@ -36,12 +33,12 @@ DAG использует сохранённые ответы, потому чт�
 ```bash
 mkdir -p .local/release
 docker run -d --name book-release-lab -v "$PWD:/work:ro" -v "$PWD/.local/release:/release" -e AIRFLOW__CORE__DAGS_FOLDER=/work/dags -e AIRFLOW__CORE__LOAD_EXAMPLES=False -e BOOK_RELEASE_FILE=/release/current.json --entrypoint bash apache/airflow:2.10.5-python3.11 -c 'airflow db migrate && sleep infinity'
-docker exec book-release-lab airflow dags test -c '{"version":"v1"}' book_release 2026-12-10
-docker exec book-release-lab airflow dags test -c '{"version":"v6"}' book_release 2026-12-11
-docker exec book-release-lab airflow dags test -c '{"version":"v6"}' book_release 2026-12-12
+docker exec book-release-lab airflow dags test -c '{"version":"v1","dataset":"workshop"}' book_release 2026-12-10
+docker exec book-release-lab airflow dags test -c '{"version":"v7","dataset":"workshop"}' book_release 2026-12-11
+docker exec book-release-lab airflow dags test -c '{"version":"v7","dataset":"workshop"}' book_release 2026-12-12
 ```
 
-Для диагностики смотрите задачу validate и баллы в artifacts/*-grades.json. Сервис можно запустить с опубликованной версией командой:
+Для диагностики смотрите задачу validate и баллы в artifacts/workshop/*-grades.json. Сервис можно запустить с опубликованной версией командой:
 
 ```bash
 PROMPT_VERSION="$(python -c 'import json;print(json.load(open(".local/release/current.json"))["version"])')" python -m uvicorn service:app --port 8000

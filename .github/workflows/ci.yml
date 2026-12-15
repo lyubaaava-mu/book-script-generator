@@ -16,3 +16,7 @@ jobs:
           python pipeline/validate.py /tmp/check.json
       - name: Verify recorded answers and human grades
         run: python -m pipeline.release v6 --output /tmp/book-release.json
+      - name: Verify included workshop source and release
+        run: |
+          python pipeline/search.py --index books/video-workshop.txt --topic "Как проверить звук?"
+          python -m pipeline.release v7 --dataset workshop --output /tmp/workshop-release.json

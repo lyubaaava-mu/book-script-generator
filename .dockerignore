@@ -7,3 +7,6 @@
 !pipeline/
 !pipeline/*.py
 !prompts.py
+!books/
+books/*
+!books/video-workshop.txt

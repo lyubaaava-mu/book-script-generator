@@ -1,0 +1,53 @@
+[
+  {
+    "version": "v1",
+    "score": 4.5,
+    "median_latency_ms": 54442.0,
+    "input_chars": 282,
+    "output_chars": 10755,
+    "http_statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      422
+    ]
+  },
+  {
+    "version": "v6",
+    "score": 6.5,
+    "median_latency_ms": 11289.5,
+    "input_chars": 282,
+    "output_chars": 1738,
+    "http_statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      422
+    ]
+  },
+  {
+    "version": "v7",
+    "score": 8,
+    "median_latency_ms": 1989.5,
+    "input_chars": 282,
+    "output_chars": 2125,
+    "http_statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      422
+    ]
+  }
+]

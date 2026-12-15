@@ -1,0 +1,20 @@
+{
+  "version": "v7",
+  "eval_sha256": "2d635a621b111b602661b7e33b31f8aa05ddf180322381ca93355295717c46a2",
+  "answers_sha256": "88c99aaf2f90b454573ec6b53e89fd42460e5bf5300c03ee70f74c0976594ab3",
+  "grades_sha256": "afa9c5c0f8930e1e6d35c1d808af313f1e2c5b0235818e2c6404432a71047843",
+  "scores": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "invented_survey": false,
+  "total": 8,
+  "fraction": 1.0,
+  "passed": true
+}
